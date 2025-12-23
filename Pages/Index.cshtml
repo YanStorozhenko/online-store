@@ -1,0 +1,176 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Главная - Online Store";
+}
+
+<!-- ОТЛАДКА: покажем что загрузилось -->
+<div class="container">
+    <div class="alert alert-info">
+        <h4>Отладка данных:</h4>
+        <p>Загружено категорий: @Model.Categories.Count</p>
+        <p>Загружено товаров: @Model.FeaturedProducts.Count</p>
+
+        @if (Model.FeaturedProducts.Any())
+        {
+                <ul>
+                @foreach (var p in Model.FeaturedProducts.Take(3))
+                {
+                        <li>@p.Name - @p.Price ₽ (Категория: @p.Category?.Name)</li>
+                }
+                </ul>
+        }
+        else
+        {
+                <p class="text-danger">⚠️ Товары не загружены!</p>
+                <p>Проверьте SeedData и перезапустите проект.</p>
+        }
+    </div>
+</div>
+
+<!-- Мобильная версия -->
+<div class="container d-lg-none">
+    <h1 class="text-center my-4">Магазин электроники</h1>
+
+    <!-- Категории (горизонтальный скролл) -->
+    <div class="mb-4">
+        <h5>Категории</h5>
+        <div class="d-flex overflow-auto" style="gap: 10px; padding-bottom: 10px">
+            @foreach (var category in Model.Categories)
+            {
+                    <a href="#" class="btn btn-outline-primary rounded-pill px-3 py-2">
+                    @category.Name
+                    </a>
+            }
+        </div>
+    </div>
+
+    <!-- Популярные товары -->
+    <h4 class="mb-3">Популярные товары</h4>
+    <div class="row">
+        @if (Model.FeaturedProducts.Any())
+        {
+            @foreach (var product in Model.FeaturedProducts)
+            {
+                        <div class="col-12 mb-3">
+                            <div class="card">
+                                <div class="row g-0">
+                                    <div class="col-4">
+                                        <img src="@product.ImageUrl" class="img-fluid rounded-start" alt="@product.Name" 
+                                             style="height: 120px; object-fit: cover;" 
+                                             onerror="this.src='https://picsum.photos/200/150?random=1'" />
+                                    </div>
+                                    <div class="col-8">
+                                        <div class="card-body">
+                                            <h6 class="card-title">@product.Name</h6>
+                                            <p class="card-text text-success fw-bold">@product.Price.ToString("C")</p>
+                                            <a href="#" class="btn btn-sm btn-primary">В корзину</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+            }
+        }
+        else
+        {
+                <div class="col-12">
+                    <div class="alert alert-warning">
+                        Товары временно отсутствуют. Зайдите позже!
+                    </div>
+                </div>
+        }
+    </div>
+</div>
+
+<!-- Десктопная версия -->
+<div class="container d-none d-lg-block">
+    <div class="hero-section bg-primary text-white p-5 rounded mb-5">
+        <h1 class="display-4">Добро пожаловать в наш магазин</h1>
+        <p class="lead">Лучшие товары по выгодным ценам</p>
+        <a href="/Catalog" class="btn btn-light btn-lg">Перейти в каталог</a>
+    </div>
+
+    <div class="row">
+        <!-- Категории -->
+        <div class="col-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Категории</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    @foreach (var category in Model.Categories)
+                    {
+                            <a href="#" class="list-group-item list-group-item-action">
+                            @category.Name
+                                <span class="badge bg-primary float-end">@category.Products?.Count</span>
+                            </a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Товары -->
+        <div class="col-9">
+            <h2 class="mb-4">Рекомендуемые товары</h2>
+
+            @if (Model.FeaturedProducts.Any())
+            {
+                    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                    @foreach (var product in Model.FeaturedProducts)
+                    {
+                                <div class="col">
+                                    <div class="card h-100 shadow-sm">
+                                        <img src="@product.ImageUrl" class="card-img-top" alt="@product.Name" 
+                                             style="height: 200px; object-fit: cover"
+                                             onerror="this.src='https://picsum.photos/300/200?random=1'" />
+                                        <div class="card-body">
+                                            <h5 class="card-title">@product.Name</h5>
+                                            <p class="card-text text-muted small">@(product.Description ?? "Описание отсутствует")</p>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span class="h5 text-success">@product.Price.ToString("C")</span>
+                                                <a href="#" class="btn btn-primary">Купить</a>
+                                            </div>
+                                        </div>
+                                        <div class="card-footer bg-transparent">
+                                            <small class="text-muted">Категория: @product.Category?.Name</small>
+                                        </div>
+                                    </div>
+                                </div>
+                    }
+                    </div>
+            }
+            else
+            {
+                    <div class="alert alert-warning">
+                        <h5>Товары не найдены</h5>
+                        <p>Попробуйте зайти позже или проверьте настройки базы данных.</p>
+                    </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Базовый CSS -->
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #4361ee, #3f37c9);
+    }
+
+    .card {
+        transition: transform 0.2s;
+        border: 1px solid #e0e0e0;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    .card-img-top {
+        background-color: #f8f9fa;
+    }
+
+
+</style>
+
